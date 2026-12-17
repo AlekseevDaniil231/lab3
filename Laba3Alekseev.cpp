@@ -1,4 +1,4 @@
-﻿#include <iostream>
+#include <iostream>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -12,6 +12,9 @@ bool pu(char c) {
     }
     return false;
 }
+bool ws(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+}
 bool gr(string a, string b) {
     int len = (a.length() < b.length()) ? (int)a.length() : (int)b.length();
     for (int i = 0; i < len; i++) {
@@ -23,10 +26,10 @@ string ed(string s) {
     string tmp = "";
     int n = (int)s.length();
     int i = 0;
-    while (i < n && s[i] == ' ') i++;
+    while (i < n && ws(s[i])) i++;
     while (i < n) {
         char c = s[i];
-        if (c == ' ') {
+        if (ws(c)) {
             if (tmp.length() > 0 && tmp[tmp.length() - 1] != ' ') {
                 tmp += ' ';
             }
@@ -36,9 +39,13 @@ string ed(string s) {
             if (tmp.length() > 0 && tmp[tmp.length() - 1] == ' ') {
                 tmp.pop_back();
             }
-            if (c == '.' && i + 2 < n && s[i + 1] == '.' && s[i + 2] == '.') {
-                tmp += "...";
-                while (i < n && s[i] == '.') i++;
+            if (c == '.') {
+                int cnt = 0;
+                while (i + cnt < n && s[i + cnt] == '.') cnt++;
+                if (cnt >= 3) tmp += "...";
+                else tmp += '.';
+                i += cnt;
+                while (i < n && pu(s[i])) i++;
             }
             else {
                 tmp += c;
@@ -50,7 +57,6 @@ string ed(string s) {
             i++;
         }
     }
-
     if (tmp.length() > 0 && tmp[tmp.length() - 1] == ' ') {
         tmp.pop_back();
     }
@@ -59,7 +65,7 @@ string ed(string s) {
     bool fixWord = false;
     for (int j = 0; j < (int)tmp.length(); j++) {
         char c = tmp[j];
-        if (c == ' ' || pu(c)) {
+        if (ws(c) || pu(c)) {
             newWord = true;
             fixWord = false;
             res += c;
@@ -93,7 +99,7 @@ vector<string> sp(string s) {
     string cur = "";
     for (int i = 0; i < (int)s.length(); i++) {
         char c = s[i];
-        if (c == ' ' || pu(c)) {
+        if (ws(c) || pu(c)) {
             if (cur.length() > 0) {
                 words.push_back(cur);
                 cur = "";
@@ -118,14 +124,14 @@ void ve(vector<string> v) {
     }
     cout << "\n";
 }
-void t3(vector<string> words) {
-    cout << "\n 3. выборки слов\n";
-
-    cout << "3.1 обратный порядок: ";
+vector<string> f1(vector<string> words) {
+    vector<string> res;
     for (int i = (int)words.size() - 1; i >= 0; i--) {
-        cout << words[i] << (i > 0 ? " " : "");
+        res.push_back(words[i]);
     }
-    cout << "\n";
+    return res;
+}
+vector<string> f2(vector<string> words) {
     vector<string> sorted = words;
     int n = (int)sorted.size();
     for (int i = 0; i < n - 1; i++) {
@@ -137,9 +143,9 @@ void t3(vector<string> words) {
             }
         }
     }
-    cout << "3.2 по алфавиту: ";
-    ve(sorted);
-
+    return sorted;
+}
+vector<string> f3(vector<string> words) {
     vector<string> noDigits;
     for (int i = 0; i < (int)words.size(); i++) {
         bool hasDigit = false;
@@ -151,8 +157,9 @@ void t3(vector<string> words) {
         }
         if (!hasDigit) noDigits.push_back(words[i]);
     }
-    cout << "3.3 без  цифр: ";
-    ve(noDigits);
+    return noDigits;
+}
+vector<string> f4(vector<string> words) {
     vector<string> sameLetters;
     for (int i = 0; i < (int)words.size(); i++) {
         string w = words[i];
@@ -174,8 +181,9 @@ void t3(vector<string> words) {
         }
         if (ok) sameLetters.push_back(w);
     }
-    cout << "3.4 есть однаковые буквы: ";
-    ve(sameLetters);
+    return sameLetters;
+}
+vector<string> f5(vector<string> words) {
     vector<string> firstRep;
     for (int i = 0; i < (int)words.size(); i++) {
         string w = words[i];
@@ -195,8 +203,9 @@ void t3(vector<string> words) {
         }
         if (ok) firstRep.push_back(w);
     }
-    cout << "3.5 первая буква повторяется: ";
-    ve(firstRep);
+    return firstRep;
+}
+vector<string> f6(vector<string> words) {
     vector<string> onlyL, onlyD, both, grouped;
     for (int i = 0; i < (int)words.size(); i++) {
         bool hasL = false, hasD = false;
@@ -212,11 +221,9 @@ void t3(vector<string> words) {
     for (int i = 0; i < (int)onlyL.size(); i++) grouped.push_back(onlyL[i]);
     for (int i = 0; i < (int)onlyD.size(); i++) grouped.push_back(onlyD[i]);
     for (int i = 0; i < (int)both.size(); i++) grouped.push_back(both[i]);
-    cout << "3.6 группировка (буквы, цифры, смешанные): ";
-    ve(grouped);
+    return grouped;
 }
-void t4(vector<string> words) {
-    cout << "\n 4. преобразование слов \n";
+vector<string> f7(vector<string> words) {
     vector<string> cap = words;
     for (int i = 0; i < (int)cap.size(); i++) {
         for (int j = 0; j < (int)cap[i].length(); j++) {
@@ -228,16 +235,16 @@ void t4(vector<string> words) {
             if (c >= 'A' && c <= 'Z') break;
         }
     }
-    cout << "4.1 первая буква прописная: ";
-    ve(cap);
-    cout << "4.2 длины слов: ";
+    return cap;
+}
+vector<int> f8(vector<string> words) {
+    vector<int> lens;
     for (int i = 0; i < (int)words.size(); i++) {
-        cout << words[i] << " (" << words[i].length() << ") ";
+        lens.push_back((int)words[i].length());
     }
-    cout << "\n";
-    string delChars;
-    cout << "4.3 введите символы для удаления (на латинице, без пробелов): ";
-    cin >> delChars;
+    return lens;
+}
+vector<string> f9(vector<string> words, string delChars) {
     vector<string> afterDel;
     for (int i = 0; i < (int)words.size(); i++) {
         string nw = "";
@@ -253,8 +260,9 @@ void t4(vector<string> words) {
         }
         afterDel.push_back(nw);
     }
-    cout << "    после удаления: ";
-    ve(afterDel);
+    return afterDel;
+}
+vector<string> f10(vector<string> words) {
     vector<string> numToLet = words;
     for (int i = 0; i < (int)numToLet.size(); i++) {
         for (int j = 0; j < (int)numToLet[i].length(); j++) {
@@ -264,8 +272,9 @@ void t4(vector<string> words) {
             }
         }
     }
-    cout << "4.4 цифры 1..9 заменены на буквы: ";
-    ve(numToLet);
+    return numToLet;
+}
+vector<string> f11(vector<string> words) {
     vector<string> digEnd = words;
     for (int i = 0; i < (int)digEnd.size(); i++) {
         string lPart = "", dPart = "";
@@ -276,19 +285,20 @@ void t4(vector<string> words) {
         }
         digEnd[i] = lPart + dPart;
     }
-    cout << "4.5 цифры в конец слов: ";
-    ve(digEnd);
-    cout << "4.6 вертикальный вывод:\n";
+    return digEnd;
+}
+void f12(vector<string> words) {
     for (int i = 0; i < (int)words.size(); i++) {
         for (int j = 0; j < (int)words[i].length(); j++) {
             cout << words[i][j] << "\n";
         }
         cout << "---\n";
     }
+}
+void f13(vector<string> words) {
     int n = (int)words.size();
     int cols = (n <= 6) ? 2 : 3;
     int width = 14;
-    cout << "4.7 в " << cols << " колонки (по правому краю):\n";
     for (int i = 0; i < n; i++) {
         int spaces = width - (int)words[i].length();
         if (spaces < 1) spaces = 1;
@@ -297,13 +307,11 @@ void t4(vector<string> words) {
         if ((i + 1) % cols == 0 || i + 1 == n) cout << "\n";
     }
 }
-// наивный поиск
 vector<int> z(string text, string pat) {
     vector<int> pos;
     int n = (int)text.length();
     int m = (int)pat.length();
     if (m == 0 || m > n) return pos;
-
     for (int i = 0; i <= n - m; i++) {
         int j = 0;
         while (j < m && text[i + j] == pat[j]) j++;
@@ -311,7 +319,6 @@ vector<int> z(string text, string pat) {
     }
     return pos;
 }
-//алгоритм кнута- мориса- пратта
 vector<int> km(string text, string pat) {
     vector<int> pos;
     int n = (int)text.length();
@@ -335,13 +342,11 @@ vector<int> km(string text, string pat) {
     }
     return pos;
 }
-// алгоритм Ббойера мура
 vector<int> bm(string text, string pat) {
     vector<int> pos;
     int n = (int)text.length();
     int m = (int)pat.length();
     if (m == 0 || m > n) return pos;
-
     vector<int> stopTable(256, -1);
     for (int i = 0; i < m; i++) {
         stopTable[(unsigned char)pat[i]] = i;
@@ -379,6 +384,18 @@ void pos(string name, vector<int> pos) {
     }
     cout << "\n";
 }
+void Ma(vector<string>& texts, vector<string>& pats) {
+    string shortT = "abracadabra abracadabra";
+    string bigT = "";
+    for (int i = 0; i < 1000; i++) bigT += "abcdabceab";
+    bigT += "targetword";
+    texts.push_back(shortT);
+    pats.push_back("abra")
+    texts.push_back(bigT);
+    pats.push_back("abc");
+    texts.push_back(bigT);
+    pats.push_back("targetword");
+}
 void t5(string text) {
     cout << "\n--- 5. поиск подстроки ---\n";
     cout << "текст: \"" << text << "\"\n";
@@ -401,34 +418,43 @@ void t5(string text) {
     pos("линейный ", r1);
     pos("кмп      ", r2);
     pos("бойер-мур", r3);
+    if (r1 == r2 && r2 == r3) {
+        cout << "результаты всех трех алгоритмов совпали.\n";
+    }
+    else {
+        cout << "ошибка: обнаружено расхождение в результатах поиска!\n";
+    }
     cout << "\nсреднее время (по " << RUNS << " прогонам):\n";
     cout << "  линейный:  " << chrono::duration_cast<chrono::nanoseconds>(t2 - t1).count() / RUNS << " нс\n";
     cout << "  кмп:       " << chrono::duration_cast<chrono::nanoseconds>(t4 - t3).count() / RUNS << " нс\n";
     cout << "  бойер-мур: " << chrono::duration_cast<chrono::nanoseconds>(t6 - t5).count() / RUNS << " нс\n";
-    cout << "\nзапустить замер на длинном тексте (10 000 символов)? (1 - да, 0 - нет): ";
+    cout << "\nзапустить серию замеров на текстах и образцах разной длины? (1 - да, 0 - нет): ";
     int ans;
     cin >> ans;
     if (ans == 1) {
-        string bigText = "";
-        for (int i = 0; i < 1000; i++) bigText += "abcdabceab";
-        bigText += "targetword";
-        string bigPat = "targetword";
-        auto b1 = chrono::steady_clock::now();
-        for (int i = 0; i < RUNS; i++) z(bigText, bigPat);
-        auto b2 = chrono::steady_clock::now();
-        auto b3 = chrono::steady_clock::now();
-        for (int i = 0; i < RUNS; i++) km(bigText, bigPat);
-        auto b4 = chrono::steady_clock::now();
-        auto b5 = chrono::steady_clock::now();
-        for (int i = 0; i < RUNS; i++) bm(bigText, bigPat);
-        auto b6 = chrono::steady_clock::now();
-        cout << "замер на длинной строке (" << bigText.length() << " симв.):\n";
-        cout << "  линейный:  " << chrono::duration_cast<chrono::nanoseconds>(b2 - b1).count() / RUNS << " нс\n";
-        cout << "  кмп:       " << chrono::duration_cast<chrono::nanoseconds>(b4 - b3).count() / RUNS << " нс\n";
-        cout << "  бойер-мур: " << chrono::duration_cast<chrono::nanoseconds>(b6 - b5).count() / RUNS << " нс\n";
+        vector<string> bT, bPats;
+        Ma(bT, bPats);
+        for (int k = 0; k < (int)bT.size(); k++) {
+            vector<int> br1, br2, br3;
+            auto b1 = chrono::steady_clock::now();
+            for (int i = 0; i < RUNS; i++) br1 = z(bT[k], bPats[k]);
+            auto b2 = chrono::steady_clock::now();
+            auto b3 = chrono::steady_clock::now();
+            for (int i = 0; i < RUNS; i++) br2 = km(bT[k], bPats[k]);
+            auto b4 = chrono::steady_clock::now();
+            auto b5 = chrono::steady_clock::now();
+            for (int i = 0; i < RUNS; i++) br3 = bm(bT[k], bPats[k]);
+            auto b6 = chrono::steady_clock::now();
+            cout << "\nтест " << k + 1 << " (текст: " << bT[k].length() << " симв., образец: \"" << bPats[k] << "\"):\n";
+            if (!(br1 == br2 && br2 == br3)) {
+                cout << "  ошибка: расхождение позиций в тесте!\n";
+            }
+            cout << "  линейный:  " << chrono::duration_cast<chrono::nanoseconds>(b2 - b1).count() / RUNS << " нс\n";
+            cout << "  кмп:       " << chrono::duration_cast<chrono::nanoseconds>(b4 - b3).count() / RUNS << " нс\n";
+            cout << "  бойер-мур: " << chrono::duration_cast<chrono::nanoseconds>(b6 - b5).count() / RUNS << " нс\n";
+        }
     }
 }
-// цезарб
 string ca(string s, int shift, bool encode) {
     if (!encode) shift = -shift;
     int k = ((shift % 26) + 26) % 26;
@@ -519,7 +545,11 @@ int main() {
             raw = "   pRiMeR   hello123   world   aBc   test1   789   alpha   .   ";
         }
         else {
-            getline(fin, raw);
+            string line;
+            while (getline(fin, line)) {
+                if (!raw.empty()) raw += ' ';
+                raw += line;
+            }
             fin.close();
             cout << "из файла: \"" << raw << "\"\n";
         }
@@ -534,10 +564,53 @@ int main() {
         cout << "слов нет.\n";
         return 0;
     }
-    t3(words);
-    t4(words);
-    t5(text);
-    tCa();
-    cout << "\nработа программы завершена.\n";
+    while (true) {
+        cout << "\n--- меню ---\n";
+        cout << "1  - обратный порядок слов\n";
+        cout << "2  - по алфавиту\n";
+        cout << "3  - без цифр\n";
+        cout << "4  - есть одинаковые буквы\n";
+        cout << "5  - первая буква повторяется\n";
+        cout << "6  - группировка (буквы, цифры, смешанные)\n";
+        cout << "7  - первая буква прописная\n";
+        cout << "8  - длины слов\n";
+        cout << "9  - удалить заданные символы\n";
+        cout << "10 - заменить цифры 1..9 на буквы\n";
+        cout << "11 - цифры в конец слов\n";
+        cout << "12 - вертикальный вывод\n";
+        cout << "13 - вывод в 2 или 3 колонки\n";
+        cout << "14 - поиск подстроки\n";
+        cout << "15 - идз 13 (шифр цезаря)\n";
+        cout << "0  - выход\n";
+        cout << "выбор: ";
+        int cmd;
+        cin >> cmd;
+        if (cmd == 0) break;
+        else if (cmd == 1) ve(f1(words));
+        else if (cmd == 2) ve(f2(words));
+        else if (cmd == 3) ve(f3(words));
+        else if (cmd == 4) ve(f4(words));
+        else if (cmd == 5) ve(f5(words));
+        else if (cmd == 6) ve(f6(words));
+        else if (cmd == 7) ve(f7(words));
+        else if (cmd == 8) {
+            vector<int> l = f8(words);
+            for (int i = 0; i < (int)words.size(); i++) cout << words[i] << " (" << l[i] << ") ";
+            cout << "\n";
+        }
+        else if (cmd == 9) {
+            string delChars;
+            cout << "введите символы для удаления: ";
+            cin >> delChars;
+            ve(f9(words, delChars));
+        }
+        else if (cmd == 10) ve(f10(words));
+        else if (cmd == 11) ve(f11(words));
+        else if (cmd == 12) f12(words);
+        else if (cmd == 13) f13(words);
+        else if (cmd == 14) t5(text);
+        else if (cmd == 15) tCa();
+        else cout << "нет такого пункта\n";
+    }
     return 0;
 }
