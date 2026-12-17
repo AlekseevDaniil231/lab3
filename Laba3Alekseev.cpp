@@ -5,6 +5,7 @@
 #include <chrono>
 #include <windows.h>
 using namespace std;
+
 bool pu(char c) {
     string p = ".,!?;:-()\"'";
     for (int i = 0; i < (int)p.length(); i++) {
@@ -390,7 +391,7 @@ void Ma(vector<string>& texts, vector<string>& pats) {
     for (int i = 0; i < 1000; i++) bigT += "abcdabceab";
     bigT += "targetword";
     texts.push_back(shortT);
-    pats.push_back("abra")
+    pats.push_back("abra");
     texts.push_back(bigT);
     pats.push_back("abc");
     texts.push_back(bigT);
@@ -502,6 +503,7 @@ void tCa() {
     cout << "зашифровано:  " << enc << "\n";
     cout << "расшифровано: " << dec << "\n";
 }
+
 int main() {
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
@@ -519,7 +521,7 @@ int main() {
             if (!getline(cin, raw)) {
                 cin.clear();
                 cin.ignore();
-                cout << "ошибка: пишите только на латинице\n\n";
+                cout << "ошибка: пишите только на латиниц\n\n";
                 continue;
             }
             bool onlyLatin = !raw.empty();
